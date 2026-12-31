@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Terminal as TerminalIcon, Sparkles } from 'lucide-react';
+import { Terminal as TerminalIcon } from 'lucide-react';
 import { CONTENT, Lang } from '../data/i18n';
 
 interface HistoryEntry {
@@ -66,9 +66,6 @@ export default function InteractiveTerminal({ lang }: { lang: Lang }) {
               kzuy@portfolio:~
             </span>
           </div>
-          <span className="flex items-center gap-1 rounded-full border border-cyan-200 bg-cyan-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-cyan-700">
-            <Sparkles className="h-3 w-3" /> interactive CLI
-          </span>
         </div>
 
         {/* Quick Command Pills */}
