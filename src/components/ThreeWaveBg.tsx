@@ -1,11 +1,62 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
-/**
- * Sleek Three.js 3D Interactive Wave Field (Point-Cloud Ocean) + Soft Aurora Glow.
- * Clearly visible 3D depth & smooth wave motion reacting to mouse + scroll,
- * while remaining ordered, clean, and easy on the eyes for HR.
- */
+const WAVE_VERTEX_SHADER = `
+  uniform float u_time;
+  uniform vec2 u_mouse;
+  uniform float u_pixelRatio;
+  attribute float a_scale;
+  attribute vec3 a_color;
+
+  varying vec3 v_color;
+  varying float v_alpha;
+
+  void main() {
+    vec3 pos = position;
+
+    // Multi-layered silky 3D ocean waves
+    float wave1 = sin(pos.x * 0.24 + u_time * 0.85) * 0.72;
+    float wave2 = cos(pos.z * 0.28 + u_time * 0.70) * 0.58;
+    float wave3 = sin((pos.x * 0.16 + pos.z * 0.18) + u_time * 0.55) * 0.36;
+
+    // Subtle interactive ripple driven by cursor
+    vec2 mouseWorld = u_mouse * vec2(12.0, 7.0);
+    float distMouse = length(pos.xz - mouseWorld);
+    float ripple = exp(-distMouse * 0.22) * sin(distMouse * 1.4 - u_time * 3.0) * 0.45;
+
+    float height = wave1 + wave2 + wave3 + ripple;
+    pos.y += height;
+
+    vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+    gl_Position = projectionMatrix * mvPosition;
+
+    // Depth-aware size & crest brightness
+    float depth = -mvPosition.z;
+    float crest = smoothstep(-1.4, 1.6, height);
+    gl_PointSize = (a_scale * (1.0 + crest * 0.55) * 52.0 * u_pixelRatio) / max(depth, 1.0);
+
+    // Distance fog fade into luminous horizon
+    float fogFade = smoothstep(34.0, 10.0, depth);
+    v_alpha = (0.28 + crest * 0.55) * fogFade;
+    v_color = mix(a_color, vec3(0.03, 0.57, 0.70), crest * 0.35);
+  }
+`;
+
+const WAVE_FRAGMENT_SHADER = `
+  varying vec3 v_color;
+  varying float v_alpha;
+
+  void main() {
+    vec2 c = gl_PointCoord - vec2(0.5);
+    float d = length(c);
+    if (d > 0.5) discard;
+
+    // Soft glowing pearl-core sphere falloff
+    float core = smoothstep(0.5, 0.08, d);
+    gl_FragColor = vec4(v_color, core * v_alpha);
+  }
+`;
+
 export default function ThreeWaveBg() {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -15,121 +66,143 @@ export default function ThreeWaveBg() {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
-      55,
+      50,
       window.innerWidth / window.innerHeight,
       0.1,
-      100
+      80
     );
-    camera.position.set(0, 5.2, 14.5);
-    camera.lookAt(0, -1.0, 0);
+    camera.position.set(0, 5.4, 15.0);
+    camera.lookAt(0, -1.2, 0);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
       alpha: true,
       powerPreference: 'high-performance',
     });
+    const dpr = Math.min(window.devicePixelRatio, 2);
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(dpr);
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
 
-    // ================= 3D INTERACTIVE WAVE POINT-CLOUD =================
-    const COLS = 56;
-    const ROWS = 28;
+    // ================= 1. GPU GLSL 3D SILK WAVE FIELD =================
+    const COLS = 68;
+    const ROWS = 36;
     const COUNT = COLS * ROWS;
-    const SEPARATION = 0.72;
+    const SEP = 0.62;
 
     const positions = new Float32Array(COUNT * 3);
     const colors = new Float32Array(COUNT * 3);
+    const scales = new Float32Array(COUNT);
 
-    const colorTeal = new THREE.Color('#005A70');
-    const colorCyan = new THREE.Color('#06b6d4');
-    const colorIndigo = new THREE.Color('#4f46e5');
-    const tempColor = new THREE.Color();
+    const cDeepTeal = new THREE.Color('#005A70');
+    const cCyan = new THREE.Color('#0891b2');
+    const cSky = new THREE.Color('#0284c7');
+    const cIndigo = new THREE.Color('#4f46e5');
+    const tmp = new THREE.Color();
 
     let idx = 0;
     for (let ix = 0; ix < COLS; ix++) {
       for (let iz = 0; iz < ROWS; iz++) {
-        const x = (ix - COLS / 2) * SEPARATION;
-        const z = (iz - ROWS / 2) * SEPARATION;
-        positions[idx * 3] = x;
+        positions[idx * 3] = (ix - COLS / 2) * SEP;
         positions[idx * 3 + 1] = 0;
-        positions[idx * 3 + 2] = z;
+        positions[idx * 3 + 2] = (iz - ROWS / 2) * SEP;
 
-        // Smooth horizontal gradient from Teal -> Cyan -> Indigo
         const u = ix / (COLS - 1);
-        if (u < 0.5) {
-          tempColor.lerpColors(colorTeal, colorCyan, u * 2);
+        const v = iz / (ROWS - 1);
+        if (u < 0.35) {
+          tmp.lerpColors(cDeepTeal, cCyan, u / 0.35);
+        } else if (u < 0.7) {
+          tmp.lerpColors(cCyan, cSky, (u - 0.35) / 0.35);
         } else {
-          tempColor.lerpColors(colorCyan, colorIndigo, (u - 0.5) * 2);
+          tmp.lerpColors(cSky, cIndigo, (u - 0.7) / 0.3);
         }
-        colors[idx * 3] = tempColor.r;
-        colors[idx * 3 + 1] = tempColor.g;
-        colors[idx * 3 + 2] = tempColor.b;
+        // Subtle depth tint
+        tmp.offsetHSL(0, 0, (1 - v) * 0.05);
+
+        colors[idx * 3] = tmp.r;
+        colors[idx * 3 + 1] = tmp.g;
+        colors[idx * 3 + 2] = tmp.b;
+
+        scales[idx] = 0.75 + ((ix + iz) % 3) * 0.18;
         idx++;
       }
     }
 
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    const waveGeo = new THREE.BufferGeometry();
+    waveGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    waveGeo.setAttribute('a_color', new THREE.BufferAttribute(colors, 3));
+    waveGeo.setAttribute('a_scale', new THREE.BufferAttribute(scales, 1));
 
-    // Crisp circular glowing dot texture
-    const dotCanvas = document.createElement('canvas');
-    dotCanvas.width = 64;
-    dotCanvas.height = 64;
-    const ctx = dotCanvas.getContext('2d');
-    if (ctx) {
-      const grad = ctx.createRadialGradient(32, 32, 3, 32, 32, 30);
-      grad.addColorStop(0, 'rgba(255,255,255,1)');
-      grad.addColorStop(0.45, 'rgba(255,255,255,0.85)');
-      grad.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 64, 64);
-    }
-    const dotTexture = new THREE.CanvasTexture(dotCanvas);
+    const waveUniforms = {
+      u_time: { value: 0 },
+      u_mouse: { value: new THREE.Vector2(0, 0) },
+      u_pixelRatio: { value: dpr },
+    };
 
-    const material = new THREE.PointsMaterial({
-      size: 0.22,
-      map: dotTexture,
-      vertexColors: true,
+    const waveMat = new THREE.ShaderMaterial({
+      vertexShader: WAVE_VERTEX_SHADER,
+      fragmentShader: WAVE_FRAGMENT_SHADER,
+      uniforms: waveUniforms,
       transparent: true,
-      opacity: 0.62,
       depthWrite: false,
-      sizeAttenuation: true,
     });
 
-    const wavePoints = new THREE.Points(geometry, material);
-    wavePoints.position.y = -2.2;
+    const wavePoints = new THREE.Points(waveGeo, waveMat);
+    wavePoints.position.y = -2.5;
     scene.add(wavePoints);
 
-    // Subtle floating 3D Glass Torus Ring in upper-right hero area for extra depth
-    const ringGeo = new THREE.TorusGeometry(2.6, 0.035, 16, 100);
-    const ringMat = new THREE.MeshBasicMaterial({
+    // ================= 2. REALISTICALLY LIT 3D GLASSY SCULPTURE =================
+    const ambientLight = new THREE.AmbientLight('#ffffff', 1.4);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.DirectionalLight('#38bdf8', 2.2);
+    keyLight.position.set(8, 12, 10);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight('#818cf8', 1.8);
+    rimLight.position.set(-10, -4, 6);
+    scene.add(rimLight);
+
+    const sculptureGroup = new THREE.Group();
+    sculptureGroup.position.set(7.6, 2.7, -3.2);
+    scene.add(sculptureGroup);
+
+    // Translucent frosted glass torus knot with real specular sheen
+    const knotGeo = new THREE.TorusKnotGeometry(1.55, 0.36, 128, 24);
+    const knotMat = new THREE.MeshPhysicalMaterial({
+      color: '#bae6fd',
+      roughness: 0.18,
+      metalness: 0.12,
+      transmission: 0.65,
+      thickness: 1.2,
+      transparent: true,
+      opacity: 0.55,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.1,
+    });
+    const knotMesh = new THREE.Mesh(knotGeo, knotMat);
+    sculptureGroup.add(knotMesh);
+
+    // Subtle crisp metallic orbital ring framing the sculpture
+    const haloGeo = new THREE.TorusGeometry(2.65, 0.018, 16, 120);
+    const haloMat = new THREE.MeshStandardMaterial({
       color: '#0891b2',
+      roughness: 0.2,
+      metalness: 0.85,
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.35,
     });
-    const ring1 = new THREE.Mesh(ringGeo, ringMat);
-    ring1.position.set(7.5, 2.8, -3.5);
-    scene.add(ring1);
+    const haloRing = new THREE.Mesh(haloGeo, haloMat);
+    haloRing.rotation.x = Math.PI / 2.6;
+    sculptureGroup.add(haloRing);
 
-    const ring2Geo = new THREE.TorusGeometry(1.9, 0.028, 16, 80);
-    const ring2Mat = new THREE.MeshBasicMaterial({
-      color: '#6366f1',
-      transparent: true,
-      opacity: 0.2,
-    });
-    const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
-    ring2.position.set(7.5, 2.8, -3.5);
-    scene.add(ring2);
-
-    // Mouse & Scroll Interaction
+    // ================= 3. SMOOTH MOUSE & SCROLL INTERACTION =================
     let targetMouseX = 0;
     let targetMouseY = 0;
-    let mouseX = 0;
-    let mouseY = 0;
-    let scrollOffset = 0;
+    let smoothMouseX = 0;
+    let smoothMouseY = 0;
+    let scrollY = 0;
 
     const onMouseMove = (e: MouseEvent) => {
       targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
@@ -137,14 +210,16 @@ export default function ThreeWaveBg() {
     };
 
     const onScroll = () => {
-      scrollOffset = window.scrollY * 0.0025;
+      scrollY = window.scrollY;
     };
 
     const onResize = () => {
+      const nextDpr = Math.min(window.devicePixelRatio, 2);
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(nextDpr);
+      waveUniforms.u_pixelRatio.value = nextDpr;
     };
 
     window.addEventListener('mousemove', onMouseMove, { passive: true });
@@ -158,36 +233,23 @@ export default function ThreeWaveBg() {
       frameId = requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
 
-      mouseX += (targetMouseX - mouseX) * 0.05;
-      mouseY += (targetMouseY - mouseY) * 0.05;
+      smoothMouseX += (targetMouseX - smoothMouseX) * 0.045;
+      smoothMouseY += (targetMouseY - smoothMouseY) * 0.045;
 
-      // Update 3D Wave Ocean heights
-      const posAttr = geometry.attributes.position as THREE.BufferAttribute;
-      const arr = posAttr.array as Float32Array;
+      waveUniforms.u_time.value = t;
+      waveUniforms.u_mouse.value.set(smoothMouseX, smoothMouseY);
 
-      let p = 0;
-      for (let ix = 0; ix < COLS; ix++) {
-        for (let iz = 0; iz < ROWS; iz++) {
-          const y =
-            Math.sin((ix + t * 2.2) * 0.28) * 0.75 +
-            Math.cos((iz + t * 1.8) * 0.34) * 0.65 +
-            Math.sin((ix * 0.15 + iz * 0.15 + t * 1.4)) * 0.35;
-          arr[p * 3 + 1] = y;
-          p++;
-        }
-      }
-      posAttr.needsUpdate = true;
+      // Smooth camera glide
+      const scrollNorm = Math.min(scrollY / 1600, 1.5);
+      camera.position.x = smoothMouseX * 1.9;
+      camera.position.y = 5.4 - smoothMouseY * 0.9 - scrollNorm * 0.6;
+      camera.lookAt(0, -1.2 - scrollNorm * 0.5, 0);
 
-      // Smooth camera parallax + scroll glide
-      camera.position.x = mouseX * 2.2;
-      camera.position.y = 5.2 - mouseY * 1.1;
-      camera.lookAt(0, -1.2 - scrollOffset * 0.4, 0);
-
-      // Smooth orbital rings
-      ring1.rotation.x = t * 0.35 + mouseY * 0.4;
-      ring1.rotation.y = t * 0.25 + mouseX * 0.4;
-      ring2.rotation.x = -t * 0.42 + mouseY * 0.3;
-      ring2.rotation.z = t * 0.3;
+      // Graceful sculpture motion
+      knotMesh.rotation.x = t * 0.22 + smoothMouseY * 0.35;
+      knotMesh.rotation.y = t * 0.3 + smoothMouseX * 0.45;
+      haloRing.rotation.z = -t * 0.25;
+      sculptureGroup.position.y = 2.7 + Math.sin(t * 0.85) * 0.28 - scrollNorm * 1.2;
 
       renderer.render(scene, camera);
     };
@@ -200,13 +262,12 @@ export default function ThreeWaveBg() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
 
-      geometry.dispose();
-      material.dispose();
-      dotTexture.dispose();
-      ringGeo.dispose();
-      ringMat.dispose();
-      ring2Geo.dispose();
-      ring2Mat.dispose();
+      waveGeo.dispose();
+      waveMat.dispose();
+      knotGeo.dispose();
+      knotMat.dispose();
+      haloGeo.dispose();
+      haloMat.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
@@ -216,12 +277,12 @@ export default function ThreeWaveBg() {
 
   return (
     <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-      {/* Crisp bright base with soft pastel aurora accents */}
+      {/* Multi-stop pearlescent architectural canvas */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 75% 50% at 15% 10%, rgba(14, 165, 233, 0.14), transparent 65%), radial-gradient(ellipse 65% 45% at 88% 20%, rgba(99, 102, 241, 0.12), transparent 65%), linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%)',
+            'radial-gradient(ellipse 80% 55% at 12% 8%, rgba(14, 165, 233, 0.13), transparent 62%), radial-gradient(ellipse 70% 50% at 88% 15%, rgba(99, 102, 241, 0.12), transparent 62%), radial-gradient(ellipse 60% 45% at 50% 95%, rgba(6, 182, 212, 0.10), transparent 60%), linear-gradient(180deg, #fafcff 0%, #f1f5f9 100%)',
         }}
       />
       <div ref={containerRef} aria-hidden="true" className="absolute inset-0" />
