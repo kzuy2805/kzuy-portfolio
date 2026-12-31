@@ -161,22 +161,39 @@ export default function TiltProjectCard({
         <ProjectVisualHeader project={project} />
 
         <div className="px-2 pt-4">
-          <div className="mb-2 flex items-center justify-between gap-2">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <span
               className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold ${project.badgeColor}`}
             >
               {project.type}
             </span>
-            {project.github && (
-              <a
-                href={project.github}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`${project.title} GitHub`}
-                className="rounded-lg border border-slate-200 bg-slate-50 p-1.5 text-slate-600 transition hover:border-cyan-400 hover:bg-cyan-50 hover:text-cyan-700"
-              >
-                <Github className="h-4 w-4" />
-              </a>
+            {project.links && project.links.length > 0 ? (
+              <div className="flex items-center gap-1">
+                {project.links.map((lk) => (
+                  <a
+                    key={lk.label}
+                    href={lk.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-700 transition hover:border-cyan-400 hover:bg-cyan-50 hover:text-cyan-700"
+                  >
+                    <Github className="h-3 w-3" />
+                    {lk.label}
+                  </a>
+                ))}
+              </div>
+            ) : (
+              project.github && (
+                <a
+                  href={project.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`${project.title} GitHub`}
+                  className="rounded-lg border border-slate-200 bg-slate-50 p-1.5 text-slate-600 transition hover:border-cyan-400 hover:bg-cyan-50 hover:text-cyan-700"
+                >
+                  <Github className="h-4 w-4" />
+                </a>
+              )
             )}
           </div>
 

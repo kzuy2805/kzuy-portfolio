@@ -95,16 +95,33 @@ export default function ProjectModal({ project, lang, onClose }: Props) {
                 ))}
               </div>
 
-              {project.github && (
-                <a
-                  href={project.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-800"
-                >
-                  <Github className="h-4 w-4" />
-                  {labels.viewSourceBtn}
-                </a>
+              {project.links && project.links.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {project.links.map((lk) => (
+                    <a
+                      key={lk.label}
+                      href={lk.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-brand-800"
+                    >
+                      <Github className="h-3.5 w-3.5" />
+                      {lk.label}
+                    </a>
+                  ))}
+                </div>
+              ) : (
+                project.github && (
+                  <a
+                    href={project.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-800"
+                  >
+                    <Github className="h-4 w-4" />
+                    {labels.viewSourceBtn}
+                  </a>
+                )
               )}
             </div>
           </motion.div>

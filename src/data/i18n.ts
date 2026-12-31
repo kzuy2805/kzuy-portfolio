@@ -1,5 +1,10 @@
 export type Lang = 'en' | 'vi';
 
+export interface ProjectLink {
+  label: string;
+  url: string;
+}
+
 export interface LocalizedProject {
   id: string;
   number: string;
@@ -8,6 +13,7 @@ export interface LocalizedProject {
   type: string;
   role: string;
   github?: string;
+  links?: ProjectLink[];
   accent: string;
   badgeColor: string;
   summary: string;
@@ -55,7 +61,11 @@ export const CONTENT: Record<
       intro: string;
       portraitRole: string;
       portraitLocation: string;
-      infoItems: Array<{ label: string; value: string; iconKey: 'user' | 'cake' | 'map' | 'edu' | 'code' | 'lang' }>;
+      infoItems: Array<{
+        label: string;
+        value: string;
+        iconKey: 'user' | 'cake' | 'map' | 'edu' | 'code' | 'lang';
+      }>;
       focusCards: Array<{ title: string; desc: string; tags: string[] }>;
       thesisLabel: string;
       thesisText: string;
@@ -121,23 +131,23 @@ export const CONTENT: Record<
       badge: 'Full-Stack Web Developer • Ho Chi Minh City',
       greeting: "Hello, I'm",
       iBuild: 'I specialize in',
-      bio: 'Information Technology student at HUIT specializing in Full-Stack Web, Mobile, and .NET applications. Focused on clean interfaces, reliable RESTful APIs, and well-structured relational databases.',
+      bio: 'Information Technology student at HUIT specializing in Full-Stack Web, Mobile, and .NET applications. Focused on clean interfaces, real-time WebSocket systems, Spring Boot & .NET APIs, and automated database design.',
       ctaProjects: 'View Projects',
       copyEmail: 'Copy Email',
       copied: 'Copied!',
       typewriter: [
         'Full-Stack Web Apps',
-        'RESTful APIs & JWT Auth',
-        'ASP.NET MVC & .NET 8',
-        'React Native Mobile Apps',
-        'Database Architecture',
+        'React Native (Expo) Apps',
+        'Spring Boot & .NET APIs',
+        'Real-Time WebSocket Systems',
+        'Automated CI/CD & Cloud',
       ],
     },
     about: {
       badge: 'Profile',
       title: 'About Me',
       intro:
-        'I enjoy taking products from UI design all the way to backend APIs and database design. Always eager to learn modern engineering workflows, write maintainable code, and ship real-world features.',
+        'I enjoy taking products from UI design all the way to backend APIs, real-time features, and deployment. Always eager to learn modern engineering workflows, write maintainable code, and ship real-world products.',
       portraitRole: 'Full-Stack Web Developer',
       portraitLocation: 'Ho Chi Minh City, Vietnam',
       infoItems: [
@@ -151,18 +161,18 @@ export const CONTENT: Record<
       focusCards: [
         {
           title: 'Full-Stack Web & Mobile',
-          desc: 'Building responsive client experiences with TypeScript, React, React Native, Bootstrap, and ASP.NET MVC connected to unified REST APIs.',
-          tags: ['TypeScript', 'React Native', 'ASP.NET MVC'],
+          desc: 'Building responsive Web & Mobile apps with React.js, React Native (Expo), TypeScript, Tailwind CSS, and real-time WebSocket features.',
+          tags: ['React.js', 'React Native', 'TypeScript'],
         },
         {
-          title: '.NET & Relational Databases',
-          desc: 'Designing structured SQL Server schemas with EF Core 9, automated triggers, stored procedures, and clean role-based access control.',
-          tags: ['C# / .NET 8', 'EF Core 9', 'SQL Server'],
+          title: 'Backend, Databases & DevOps',
+          desc: 'Engineering RESTful APIs with Java Spring Boot and C#/.NET 8 across SQL Server, MySQL, MongoDB, Docker, Nginx, and Cloudflare Pages.',
+          tags: ['Spring Boot', '.NET 8', 'Docker / CI-CD'],
         },
       ],
       thesisLabel: 'Graduation Thesis:',
       thesisText:
-        'Moodify — Cross-platform Web & Mobile Music Streaming System with C++ Acoustic Feature Extraction.',
+        'Moodify — Cross-platform Web & Mobile Music Streaming System with Java Spring Boot, WebSocket Karaoke, Kotlin Android Pitch-Capture & C++ Essentia.',
     },
     skills: {
       badge: 'Tech Stack',
@@ -176,17 +186,17 @@ export const CONTENT: Record<
       },
       corePracticesLabel: 'Core Engineering Practices',
       corePractices: [
-        'OOP & Clean Architecture',
-        'RESTful API & JWT Auth',
-        'Role-Based Access Control (RBAC)',
-        'Git Branching & Staging',
+        'OOP & MVC Architecture',
+        'RESTful API & JWT / OAuth',
+        'Real-Time WebSocket',
+        'Git Branching & CI/CD',
         'SQL Triggers & Stored Procedures',
       ],
     },
     projectsSection: {
       badge: 'Selected Work',
       title: 'Featured Projects',
-      hint: 'Click any project to inspect architecture & my role',
+      hint: '',
       inspectBtn: 'Inspect Architecture',
       myRoleLabel: 'My Role',
       keyContribLabel: 'Key Contributions',
@@ -200,23 +210,28 @@ export const CONTENT: Record<
         title: 'Moodify',
         subtitle: 'Cross-Platform Music Streaming',
         type: 'Graduation Thesis • Team',
-        role: 'End-User Features & Client Integration',
+        role: 'Web, Mobile (Expo) & Backend Integration',
         github: 'https://github.com/dreayrt/Moodify',
+        links: [
+          { label: 'Web', url: 'https://github.com/dreayrt/Moodify' },
+          { label: 'Backend', url: 'https://github.com/dreayrt/Moodify-Backend' },
+          { label: 'Mobile', url: 'https://github.com/kzuy2805/Moodify-Mobile' },
+        ],
         accent: 'from-cyan-500 to-blue-600',
         badgeColor: 'bg-cyan-50 text-cyan-700 border-cyan-200',
         summary:
-          'Cross-platform Web & Mobile (React Native) music streaming system sharing a unified RESTful API, powered by C++ acoustic analysis for mood-based recommendations.',
+          'Full-stack music streaming ecosystem across Web, Mobile (React Native / Expo, TypeScript), and a Java Spring Boot backend with MySQL / MongoDB, WebSocket karaoke rooms, and C++ Essentia recommendations.',
         highlights: [
-          'Built core end-user features and flows across the platform: playback controls, playlists, search, and mood-based browsing.',
-          'Integrated user-facing screens with a unified RESTful API and a C++ Essentia acoustic analysis service (HPCP, RhythmExtractor2013, DFA).',
-          'Maintained smooth playback state synchronization and responsive UX across clients.',
+          'Co-developed the full-stack music streaming ecosystem across Web, Mobile (React Native / Expo, TypeScript), and a Java Spring Boot backend with MySQL, MongoDB, and Docker.',
+          'Integrated JWT Auth / Google OAuth, real-time WebSocket karaoke rooms (with a custom Kotlin pitch-capture module on Android), encrypted offline downloads, and SePay subscription webhooks.',
+          'Connected the platform with a C++ Essentia acoustic analysis service for mood-based recommendations and automated deployments via GitHub Actions & Nginx.',
         ],
         architecture: [
-          'React Native / Web Client  -->  Unified RESTful API',
-          'Audio Stream / Track  -->  C++ Essentia Acoustic Extractor',
-          'Mood Classifier (Valence / Energy)  -->  Smart Playlists',
+          'Web (React) & Mobile (Expo + Kotlin Pitch Module)  -->  Nginx',
+          'Java Spring Boot API (JWT / Google OAuth / WebSocket / SePay)',
+          'MySQL + MongoDB + C++ Essentia Audio Service  -->  Docker & GitHub Actions',
         ],
-        tech: ['React Native', 'C++', 'Essentia', 'RESTful API'],
+        tech: ['React.js', 'React Native', 'Spring Boot', 'WebSocket', 'MongoDB', 'Docker', 'Kotlin'],
       },
       {
         id: 'ministore',
@@ -270,7 +285,7 @@ export const CONTENT: Record<
     contact: {
       badge: 'Get in Touch',
       title: "Let's Build Something Great",
-      desc: "Open to Software Engineering / Full-Stack Web opportunities in Ho Chi Minh City. Feel free to reach out via Email, GitHub, or LinkedIn.",
+      desc: 'Open to Software Engineering / Full-Stack Web opportunities in Ho Chi Minh City. Feel free to reach out via Email, GitHub, or LinkedIn.',
       location: 'Ho Chi Minh City, Vietnam',
     },
     terminal: {
@@ -287,13 +302,13 @@ export const CONTENT: Record<
           '> Loc  : Ho Chi Minh City, Vietnam',
         ],
         skills: [
-          '> Frontend : TypeScript, React, React Native, Tailwind, Bootstrap',
-          '> Backend  : C#, ASP.NET MVC, .NET 8, EF Core 9, REST API, JWT',
-          '> Database : SQL Server, MySQL, Neo4j',
-          '> Tools    : Git, Docker, Postman, Visual Studio, VS Code',
+          '> Frontend : React.js, React Native (Expo), TypeScript, Tailwind, Three.js',
+          '> Backend  : Java Spring Boot, C# / .NET 8, ASP.NET MVC, WebSocket, JWT',
+          '> Database : SQL Server, MySQL, MongoDB, Neo4j',
+          '> DevOps   : Docker, Nginx, GitHub Actions, Cloudflare Pages, Git',
         ],
         projects: [
-          '01. Moodify     — Cross-platform Music Streaming (React Native + C++)',
+          '01. Moodify     — Web + Mobile (Expo/Kotlin) + Spring Boot + WebSocket + C++',
           '02. MiniStore   — .NET 8 Retail App (ZXing Barcode + QuestPDF + SQL)',
           '03. MobileStore — E-Commerce Web (ASP.NET MVC + VNPay/MoMo)',
         ],
@@ -315,7 +330,7 @@ export const CONTENT: Record<
       openLinkedin: 'Open LinkedIn Profile',
       noResults: 'No matching commands found.',
     },
-    footer: 'Built with React, TypeScript, Three.js, Tailwind CSS & Framer Motion',
+    footer: '',
   },
 
   vi: {
@@ -330,23 +345,23 @@ export const CONTENT: Record<
       badge: 'Full-Stack Web Developer • TP. Hồ Chí Minh',
       greeting: 'Xin chào, tôi là',
       iBuild: 'Tôi chuyên làm',
-      bio: 'Sinh viên ngành Công nghệ Thông tin tại HUIT, định hướng Full-Stack Web & .NET. Tôi tập trung xây dựng giao diện rõ ràng, RESTful API ổn định và thiết kế cơ sở dữ liệu tối ưu cho sản phẩm thực tế.',
+      bio: 'Sinh viên ngành Công nghệ Thông tin tại HUIT, định hướng Full-Stack Web, Mobile & .NET. Tôi tập trung xây dựng giao diện rõ ràng, hệ thống realtime WebSocket, API Spring Boot / .NET và thiết kế cơ sở dữ liệu tối ưu.',
       ctaProjects: 'Xem dự án',
       copyEmail: 'Copy Email',
       copied: 'Đã copy!',
       typewriter: [
         'Web App Full-Stack',
-        'RESTful API & JWT Auth',
-        'ASP.NET MVC & .NET 8',
-        'App Mobile React Native',
-        'Kiến trúc Database SQL',
+        'App Mobile React Native (Expo)',
+        'API Spring Boot & .NET 8',
+        'Hệ thống WebSocket Realtime',
+        'Triển khai CI/CD & Cloud',
       ],
     },
     about: {
       badge: 'Hồ sơ cá nhân',
       title: 'Giới thiệu bản thân',
       intro:
-        'Tôi thích tự tay xây dựng trọn vẹn một sản phẩm từ giao diện người dùng đến API và cơ sở dữ liệu. Luôn chủ động cập nhật công nghệ mới, chú trọng code sạch và phối hợp tốt khi làm việc nhóm.',
+        'Tôi thích tự tay xây dựng trọn vẹn sản phẩm từ giao diện người dùng, Backend API, tính năng realtime đến triển khai lên server. Luôn chủ động học công nghệ mới, chú trọng code sạch và phối hợp tốt trong nhóm.',
       portraitRole: 'Full-Stack Web Developer',
       portraitLocation: 'TP. Hồ Chí Minh, Việt Nam',
       infoItems: [
@@ -360,18 +375,18 @@ export const CONTENT: Record<
       focusCards: [
         {
           title: 'Full-Stack Web & Mobile',
-          desc: 'Phát triển giao diện responsive với TypeScript, React, React Native, Bootstrap và ASP.NET MVC kết nối đồng bộ qua RESTful API.',
-          tags: ['TypeScript', 'React Native', 'ASP.NET MVC'],
+          desc: 'Phát triển ứng dụng Web & Mobile với React.js, React Native (Expo), TypeScript, Tailwind CSS và các luồng tương tác realtime qua WebSocket.',
+          tags: ['React.js', 'React Native', 'TypeScript'],
         },
         {
-          title: '.NET & Cơ sở dữ liệu',
-          desc: 'Xây dựng hệ thống C#/.NET 8 với EF Core 9, phân quyền RBAC và tự động hóa nghiệp vụ bằng Trigger, View, Stored Procedure trên SQL Server.',
-          tags: ['C# / .NET 8', 'EF Core 9', 'SQL Server'],
+          title: 'Backend, Database & DevOps',
+          desc: 'Xây dựng RESTful API bằng Java Spring Boot và C#/.NET 8 với SQL Server, MySQL, MongoDB cùng Docker, Nginx và Cloudflare Pages.',
+          tags: ['Spring Boot', '.NET 8', 'Docker / CI-CD'],
         },
       ],
       thesisLabel: 'Đồ án tốt nghiệp:',
       thesisText:
-        'Moodify — Ứng dụng nghe nhạc đa nền tảng Web & Mobile tích hợp C++ phân tích âm thanh gợi ý nhạc theo tâm trạng.',
+        'Moodify — Hệ sinh thái nghe nhạc Web & Mobile với Java Spring Boot, phòng Karaoke WebSocket realtime, module Kotlin trên Android & C++ Essentia.',
     },
     skills: {
       badge: 'Tech Stack',
@@ -386,16 +401,16 @@ export const CONTENT: Record<
       corePracticesLabel: 'Nền tảng & Quy trình làm việc',
       corePractices: [
         'OOP & Kiến trúc MVC',
-        'RESTful API & JWT Auth',
-        'Phân quyền RBAC',
-        'Git Branching & Staging',
+        'RESTful API & JWT / OAuth',
+        'WebSocket Realtime',
+        'Git Branching & CI/CD',
         'SQL Triggers & Stored Procedures',
       ],
     },
     projectsSection: {
       badge: 'Dự án tiêu biểu',
       title: 'Các dự án đã thực hiện',
-      hint: 'Chọn từng dự án để xem luồng kiến trúc và phần tôi trực tiếp đảm nhận',
+      hint: '',
       inspectBtn: 'Xem chi tiết & Kiến trúc',
       myRoleLabel: 'Vai trò đảm nhận',
       keyContribLabel: 'Phần việc đã thực hiện',
@@ -407,25 +422,30 @@ export const CONTENT: Record<
         id: 'moodify',
         number: '01',
         title: 'Moodify',
-        subtitle: 'App Nghe nhạc Đa nền tảng (Web & Mobile)',
+        subtitle: 'Hệ sinh thái Nghe nhạc Đa nền tảng',
         type: 'Đồ án tốt nghiệp • Nhóm',
-        role: 'Toàn bộ chức năng phía User & kết nối API',
+        role: 'Phát triển Web, Mobile (Expo) & tích hợp Backend',
         github: 'https://github.com/dreayrt/Moodify',
+        links: [
+          { label: 'Web', url: 'https://github.com/dreayrt/Moodify' },
+          { label: 'Backend', url: 'https://github.com/dreayrt/Moodify-Backend' },
+          { label: 'Mobile', url: 'https://github.com/kzuy2805/Moodify-Mobile' },
+        ],
         accent: 'from-cyan-500 to-blue-600',
         badgeColor: 'bg-cyan-50 text-cyan-700 border-cyan-200',
         summary:
-          'Ứng dụng nghe nhạc Web & Mobile (React Native) dùng chung RESTful API, kết hợp service C++ (Essentia) phân tích âm thanh để gợi ý nhạc theo tâm trạng.',
+          'Hệ thống nghe nhạc Full-Stack gồm Web, Mobile (React Native / Expo, TypeScript) và Backend Java Spring Boot dùng MySQL / MongoDB, có phòng Karaoke WebSocket realtime và gợi ý nhạc bằng C++ Essentia.',
         highlights: [
-          'Phát triển toàn bộ chức năng chính phía người dùng (User role): trình phát nhạc, tạo/quản lý playlist, tìm kiếm và lọc nhạc theo cảm xúc.',
-          'Kết nối các màn hình client với RESTful API chung và service phân tích âm thanh C++ Essentia (HPCP, RhythmExtractor2013, DFA).',
-          'Đồng bộ trạng thái phát nhạc mượt mà giữa các màn hình trên ứng dụng.',
+          'Cùng team xây dựng hệ sinh thái nghe nhạc trọn gói gồm Web, Mobile (React Native / Expo, TypeScript) và Backend Java Spring Boot với MySQL, MongoDB & Docker.',
+          'Tích hợp đăng nhập JWT / Google OAuth, phòng Karaoke WebSocket realtime (kèm module Kotlin bắt cao độ giọng hát trên Android), tải nhạc offline mã hóa và webhook thanh toán gói SePay.',
+          'Kết nối service C++ Essentia phân tích âm thanh gợi ý nhạc theo tâm trạng và tự động triển khai bằng GitHub Actions & Nginx.',
         ],
         architecture: [
-          'React Native / Web Client  -->  RESTful API dùng chung',
-          'Luồng nhạc  -->  Service C++ Essentia phân tích âm thanh',
-          'Phân loại Mood (Valence / Energy)  -->  Gợi ý Playlist tự động',
+          'Web (React) & Mobile (Expo + Kotlin Pitch Module)  -->  Nginx',
+          'Java Spring Boot API (JWT / Google OAuth / WebSocket / SePay)',
+          'MySQL + MongoDB + Service C++ Essentia  -->  Docker & GitHub Actions',
         ],
-        tech: ['React Native', 'C++', 'Essentia', 'RESTful API'],
+        tech: ['React.js', 'React Native', 'Spring Boot', 'WebSocket', 'MongoDB', 'Docker', 'Kotlin'],
       },
       {
         id: 'ministore',
@@ -479,7 +499,7 @@ export const CONTENT: Record<
     contact: {
       badge: 'Liên hệ',
       title: 'Kết nối & Trao đổi công việc',
-      desc: 'Tôi hiện đang ở TP. Hồ Chí Minh và sẵn sàng trao đổi về các cơ hội Full-Stack Web / .NET. Liên hệ với tôi qua Email, GitHub hoặc LinkedIn nhé.',
+      desc: 'Tôi hiện đang ở TP. Hồ Chí Minh và sẵn sàng trao đổi về các cơ hội Full-Stack Web / Mobile / .NET. Liên hệ với tôi qua Email, GitHub hoặc LinkedIn nhé.',
       location: 'TP. Hồ Chí Minh, Việt Nam',
     },
     terminal: {
@@ -496,13 +516,13 @@ export const CONTENT: Record<
           '> Quê quán  : TP. Hồ Chí Minh, Việt Nam',
         ],
         skills: [
-          '> Frontend : TypeScript, React, React Native, Tailwind, Bootstrap',
-          '> Backend  : C#, ASP.NET MVC, .NET 8, EF Core 9, REST API, JWT',
-          '> Database : SQL Server, MySQL, Neo4j',
-          '> Tools    : Git, Docker, Postman, Visual Studio, VS Code',
+          '> Frontend : React.js, React Native (Expo), TypeScript, Tailwind, Three.js',
+          '> Backend  : Java Spring Boot, C# / .NET 8, ASP.NET MVC, WebSocket, JWT',
+          '> Database : SQL Server, MySQL, MongoDB, Neo4j',
+          '> DevOps   : Docker, Nginx, GitHub Actions, Cloudflare Pages, Git',
         ],
         projects: [
-          '01. Moodify     — App nghe nhạc Web & Mobile (React Native + C++)',
+          '01. Moodify     — Web + Mobile (Expo/Kotlin) + Spring Boot + WebSocket + C++',
           '02. MiniStore   — App quản lý cửa hàng .NET 8 (Barcode + PDF + SQL)',
           '03. MobileStore — Website bán điện thoại (ASP.NET MVC + VNPay/MoMo)',
         ],
@@ -524,6 +544,6 @@ export const CONTENT: Record<
       openLinkedin: 'Mở LinkedIn',
       noResults: 'Không tìm thấy kết quả phù hợp.',
     },
-    footer: 'Phát triển bằng React, TypeScript, Three.js, Tailwind CSS & Framer Motion',
+    footer: '',
   },
 };
